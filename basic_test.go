@@ -448,3 +448,34 @@ func TestBuilder(t *testing.T) {
 	qt.Assert(t, node1.Length(), qt.Equals, int64(1))
 	qt.Assert(t, node2.Length(), qt.Equals, int64(2))
 }
+
+func TestAssembleEntry(t *testing.T) {
+	builder := Prototype{BitWidth: 3, BucketSize: 3}.NewBuilder()
+	ma, err := builder.BeginMap(0)
+	qt.Assert(t, err, qt.IsNil)
+
+	va, err := ma.AssembleEntry("foo")
+	qt.Assert(t, err, qt.IsNil)
+	qt.Assert(t, va, qt.IsNotNil)
+	qt.Assert(t, va.AssignString("bar"), qt.IsNil)
+
+	va, err = ma.AssembleEntry("baz")
+	qt.Assert(t, err, qt.IsNil)
+	qt.Assert(t, va, qt.IsNotNil)
+	qt.Assert(t, va.AssignInt(42), qt.IsNil)
+
+	qt.Assert(t, ma.Finish(), qt.IsNil)
+
+	node := builder.Build()
+	v1, err := node.LookupByString("foo")
+	qt.Assert(t, err, qt.IsNil)
+	s1, err := v1.AsString()
+	qt.Assert(t, err, qt.IsNil)
+	qt.Assert(t, s1, qt.Equals, "bar")
+
+	v2, err := node.LookupByString("baz")
+	qt.Assert(t, err, qt.IsNil)
+	i2, err := v2.AsInt()
+	qt.Assert(t, err, qt.IsNil)
+	qt.Assert(t, i2, qt.Equals, int64(42))
+}
