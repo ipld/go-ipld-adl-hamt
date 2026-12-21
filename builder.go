@@ -138,7 +138,10 @@ func (a *assembler) AssembleValue() ipld.NodeAssembler {
 }
 
 func (a *assembler) AssembleEntry(k string) (ipld.NodeAssembler, error) {
-	return nil, nil
+	if err := a.AssembleKey().AssignString(k); err != nil {
+		return nil, err
+	}
+	return a.AssembleValue(), nil
 }
 
 func (a *assembler) Finish() error {
